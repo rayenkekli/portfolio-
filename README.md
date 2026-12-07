@@ -121,3 +121,4 @@ uploaded anywhere. The previous portrait is kept in `.archive/portrait-previous.
 seems not to change in `npm run dev`, delete `.next/dev/cache/images`: the image optimiser keeps resized copies by
 address. The project screenshots were captured from local runs of each
 project; the ones shown live in `public/shots/`, and the full set is kept in `.archive/shots/` (git-ignored).
+# portfolio-
