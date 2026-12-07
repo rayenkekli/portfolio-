@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+# Every env file holds secrets; only the empty example is shared.
+.env*
+!.env.example
+.vercel/
+test-results/
+playwright-report/
+.taste-skill/
+.superpowers/
+
+# Kept locally, never shipped or pushed: earlier screenshots, the share-image script, and the CVs with the phone number.
+.archive
+
+# Personal and tool working files, kept on this PC only: AI planning notes (they quote local paths),
+# the graphify knowledge-graph cache, and notes.
+docs/superpowers/
+graphify-out/
+TODO Tomorow/
+*.log
