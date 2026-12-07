@@ -19,5 +19,7 @@ playwright-report/
 # the graphify knowledge-graph cache, and notes.
 docs/superpowers/
 graphify-out/
+# Instructions for AI coding tools, written by `next dev` itself.
+AGENTS.md
 TODO Tomorow/
 *.log
