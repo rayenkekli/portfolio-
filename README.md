@@ -39,8 +39,10 @@ Without these settings the form tells visitors it is not set up yet; it never pr
 How the form is protected:
 - Every field is checked again on the server (length, email shape, no line breaks in the name or email).
 - A hidden field catches bots: when it is filled, the visitor sees the normal thank-you and nothing is sent.
-- Five messages per visitor per 10 minutes. This limit is kept in the memory of each server instance, so on
-  Vercel it is per instance; if spam ever gets through, move it to a shared store such as Upstash Redis.
+- Five messages per visitor per 10 minutes. With the optional Upstash Redis keys (free, see `.env.example`) the
+  limit is shared by every server copy; without them each server copy keeps its own count in memory.
+- Optional Cloudflare Turnstile check (free, see `.env.example`): on only when both of its keys are set.
+- Messages posted from another website are refused by Next.js before the form code runs.
 - The email is sent as plain text only, with the visitor's address as reply-to.
 
 ## Deploy on Vercel
@@ -48,7 +50,10 @@ How the form is protected:
 1. Push this folder to a GitHub repository.
 2. On [vercel.com](https://vercel.com), choose **Add New → Project**, import the repository, keep the defaults.
 3. In **Settings → Environment Variables**, add `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and, if you have one,
-   `CONTACT_FROM_EMAIL`. Redeploy.
+   `CONTACT_FROM_EMAIL`, plus the optional anti-spam keys listed in `.env.example`. Redeploy.
+
+API keys live only in `.env.local` on your computer and in Vercel's settings. Git ignores every `.env*` file except
+the empty `.env.example`, so keys never reach GitHub.
 
 The Hobby plan is free. Share links use the production domain automatically (`VERCEL_PROJECT_PRODUCTION_URL`).
 
@@ -93,13 +98,13 @@ it. To change it, replace that file with another transparent PNG and update `por
 
 ## Change the CV or the share image
 
-- CVs: replace `public/Rayen-Kekli-CV.pdf` (English page) or `public/Rayen-Kekli-CV-FR.pdf` (French page). They are
-  public, phone number and email included, but `next.config.ts` asks search engines not to list them. Do not block
+- CVs: replace `public/Rayen-Kekli-CV.pdf` (English page) or `public/Rayen-Kekli-CV-FR.pdf` (French page). Anyone can
+  download them, but `next.config.ts` asks search engines not to list them. Do not block
   them in `app/robots.ts`: search engines must fetch them to see that request.
 - Share images (the card LinkedIn and WhatsApp show): `public/og/en.jpg` and `public/og/fr.jpg`, 1200×630, under
   300 KB, described by `shareImageAlt` in `content/site.ts`. After a new photo, role or availability, run
   `npm run build`, then `npx next start -p 3410`, then in another terminal `node .archive/og/make.mjs en` and
-  `node .archive/og/make.mjs fr`.
+  `node .archive/og/make.mjs fr` (that script is kept on Rayen's computer only, not in this repository).
 
 ## Before you go live
 

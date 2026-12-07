@@ -1,5 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import {
   readContactForm,
   validateContact,
@@ -22,6 +24,11 @@ function form(fields: Record<string, string | Blob>) {
   for (const [k, v] of Object.entries(fields)) f.append(k, v);
   return f;
 }
+
+// The browser form imports lib/contact.ts: a node: import there ships a ~200 KB copy of it to every visitor.
+test('lib/contact.ts imports nothing from Node', () => {
+  assert.doesNotMatch(readFileSync(new URL('../../lib/contact.ts', import.meta.url), 'utf8'), /from ['"]node:/);
+});
 
 describe('readContactForm', () => {
   test('returns trimmed strings, with an empty honeypot when it is missing', () => {
@@ -229,6 +236,7 @@ describe('shared rate limit (Upstash)', () => {
     }) as unknown as typeof fetch;
     assert.equal(await sharedAllow(config, '41.226.1.1', { limit: 5, windowMs: 1000 }, spy), true);
     assert.ok(!body.includes('41.226.1.1'));
+    assert.ok(body.includes(`contact:${createHash('sha256').update('41.226.1.1').digest('hex')}`));
     assert.equal(await sharedAllow(config, 'x', { limit: 5, windowMs: 1000 }, answer(6)), false);
   });
 

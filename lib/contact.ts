@@ -1,6 +1,6 @@
 // Contact form logic, kept free of Next.js so it runs under `node --test`.
+// The browser form imports this file too: no node: imports here, or the browser downloads a copy of them.
 
-import { createHash } from 'node:crypto';
 import { isLang, type Lang } from './lang.ts';
 
 export type ContactData = { name: string; email: string; message: string };
@@ -92,7 +92,7 @@ export function validateContact(
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: { name, email, message } };
 }
 
-// shortcut: memory lives in one serverless instance, so the limit is per instance; move it to a shared store (Upstash, Vercel KV) if spam gets through.
+// The fallback when Upstash is not set up or does not answer (see sharedAllow): memory lives in one server copy, so the limit is per copy.
 export function createRateLimiter({ limit, windowMs, maxKeys = 5000 }: { limit: number; windowMs: number; maxKeys?: number }) {
   const hits = new Map<string, number[]>();
   return function allow(key: string, now = Date.now()): boolean {
@@ -163,8 +163,9 @@ export async function sharedAllow(
   { limit, windowMs }: { limit: number; windowMs: number },
   fetchImpl: typeof fetch = fetch,
 ): Promise<boolean | null> {
-  const key = `contact:${createHash('sha256').update(ip).digest('hex')}`;
   try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
+    const key = `contact:${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')}`;
     const res = await fetchImpl(`${config.url}/pipeline`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${config.token}`, 'Content-Type': 'application/json' },
